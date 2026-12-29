@@ -68,4 +68,4 @@ O app reserva lugar para quatro faixas da trilha, de Lorien Testard, mas **não 
 
 ## Licenças
 
-Sons, partituras, fontes e ícones de terceiros têm licenças próprias, listadas em [CREDITOS.md](CREDITOS.md). O código ainda não tem uma licença de uso definida.
+O código usa a [licença MIT](LICENSE). Ela não cobre os sons, as partituras, as fontes e os ícones de terceiros, que têm licenças próprias, listadas em [CREDITOS.md](CREDITOS.md).
