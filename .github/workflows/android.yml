@@ -1,0 +1,85 @@
+name: Testar e publicar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Testes
+        run: ./gradlew :core:test :app:testDebugUnitTest --console=plain
+      - name: Guardar relatório se algo falhar
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-dos-testes
+          path: "*/build/reports/tests"
+
+  publicar:
+    needs: testar
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Ver se há versão nova
+        id: versao
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEM_CHAVE: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.KEYSTORE_PASSWORD != '' }}
+        run: |
+          set -euo pipefail
+          versao=$(./gradlew -q :app:versao | tail -1)
+          [[ "$versao" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::Versão inválida: $versao"; exit 1; }
+          echo "versao=$versao" >> "$GITHUB_OUTPUT"
+          # Lista em vez de consultar uma só, para uma falha de rede não parecer "versão nova".
+          publicadas=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$versao" <<< "$publicadas"; then
+            echo "::notice::A versão $versao já está em Releases."
+          elif [ "$TEM_CHAVE" != true ]; then
+            echo "::warning::A versão $versao não foi publicada: faltam os segredos KEYSTORE_BASE64 e KEYSTORE_PASSWORD."
+          else
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Compilar e assinar
+        if: steps.versao.outputs.publicar == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_FILE: ${{ runner.temp }}/chave.p12
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$KEYSTORE_FILE"' EXIT
+          base64 -di <<< "$KEYSTORE_BASE64" > "$KEYSTORE_FILE"
+          ./gradlew :app:assembleRelease --console=plain
+      - name: Publicar
+        if: steps.versao.outputs.publicar == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ steps.versao.outputs.versao }}
+        run: bash .github/publicar.sh

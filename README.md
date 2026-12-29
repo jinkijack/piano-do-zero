@@ -19,7 +19,7 @@ App Android para aprender piano, do "nunca toquei" ao avançado. Ele escuta o se
 
 Baixe o APK em [Releases](../../releases) e abra no celular (Android 8 ou mais novo). O Android vai pedir para aceitar instalação de fonte desconhecida.
 
-O APK é assinado com uma chave de teste. Um APK compilado em outro computador não instala por cima dele: é preciso desinstalar antes, e isso apaga o progresso.
+Os APKs de Releases usam sempre a mesma chave, então uma versão nova instala por cima da antiga e mantém o progresso. Um APK compilado por você usa outra chave: para trocar entre os dois é preciso desinstalar, e isso apaga o progresso.
 
 ## Estado do projeto
 
@@ -53,7 +53,17 @@ Com o JDK 21 e o Android SDK 36, abra a pasta no Android Studio ou rode:
 ./gradlew :app:assembleRelease
 ```
 
-O APK sai em `app/build/outputs/apk/release/`. Para publicar em uma loja, troque o `signingConfig` em `app/build.gradle.kts` por uma chave sua e não a coloque no repositório.
+O APK sai em `app/build/outputs/apk/release/`, assinado com a chave de teste do seu computador.
+
+## Publicar uma versão
+
+1. Mude `version` em `app/build.gradle.kts`, por exemplo para `1.1`.
+2. Escreva o que mudou em `NOVIDADES.md`, sob um título com a mesma versão.
+3. Envie para a `main`.
+
+O GitHub Actions roda os testes, compila, assina e publica o APK em Releases. Se a versão já foi publicada, ele só roda os testes. Versões com hífen, como `1.1-beta`, saem marcadas como versão de teste.
+
+A chave fica em dois segredos do repositório (Settings, Secrets and variables, Actions): `KEYSTORE_BASE64`, o arquivo da chave em Base64, e `KEYSTORE_PASSWORD`, a senha. O apelido da chave é `piano`. Sem eles, nada é publicado.
 
 ## Como está organizado
 
