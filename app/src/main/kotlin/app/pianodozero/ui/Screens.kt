@@ -591,11 +591,11 @@ fun ReviewScreen(app: AppState, s: Screen.Review) {
 fun CreditsScreen(app: AppState) = Page(app::back, "Créditos") {
     Title("Quem ajudou")
     for ((t, d) in listOf(
-        "Som do piano" to "Salamander Grand Piano V3, de Alexander Holm. Licença CC BY 3.0. As gravações foram encurtadas e convertidas.",
+        "Som do piano" to "Salamander Grand Piano V3, de Alexander Holm. Licença CC BY 3.0 (creativecommons.org/licenses/by/3.0). As gravações foram encurtadas e convertidas.",
         "Partituras" to "Edições do Mutopia Project (mutopiaproject.org), convertidas para MIDI. Em domínio público ou CC0: Prelúdio em Dó, Minueto em Sol, Para Elisa, Prelúdio em Mi menor, Clair de Lune, Gymnopédie nº 1, Marcha Turca e Canção de Ninar.",
-        "Cânone em Ré" to "Edição de Michael Fischer v. Mollard, CC BY 4.0. Reduzida para piano neste app.",
-        "Noturno op. 9 nº 2" to "Edição de Renato Biolcati Rinaldi, CC BY-SA 4.0.",
-        "Sonata ao Luar" to "Edição de Stewart Holmes, CC BY-SA 2.5.",
+        "Cânone em Ré" to "Edição de Michael Fischer v. Mollard, CC BY 4.0 (creativecommons.org/licenses/by/4.0). Reduzida para piano neste app.",
+        "Noturno op. 9 nº 2" to "Edição de Renato Biolcati Rinaldi, CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Convertida para MIDI; a versão simplificada usa a mesma licença.",
+        "Sonata ao Luar" to "Edição de Stewart Holmes, CC BY-SA 2.5 (creativecommons.org/licenses/by-sa/2.5). Convertida para MIDI; a versão simplificada usa a mesma licença.",
         "Outras músicas" to "Ode à Alegria, Sinfonia Surpresa, Largo, Brilha Estrelinha e A Primavera são arranjos feitos para este app, a partir de temas em domínio público.",
         "Letras e símbolos" to "Yeseva One, Albert Sans e Bravura, licença SIL OFL 1.1. Ícones Lucide, licença ISC.",
     )) Card { Txt(t, T.strong); Txt(d, color = C.rosa) }

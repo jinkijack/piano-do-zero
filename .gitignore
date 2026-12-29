@@ -1,10 +1,10 @@
-.gradle
-build
-local.properties
-.idea
-*.iml
-.kotlin
-entrega/
 .gradle/
 .kotlin/
+.idea/
 build/
+entrega/
+local.properties
+*.iml
+*.apk
+*.jks
+*.keystore
